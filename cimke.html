@@ -83,12 +83,6 @@
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
         }
 
-        .bubble-input[readonly] {
-            background-color: #f1f5f9;
-            color: #475569;
-            cursor: default;
-        }
-
         .custom-scrollbar::-webkit-scrollbar { width: 4px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
@@ -153,7 +147,10 @@
 
             <div>
                 <label class="block text-[10px] font-semibold text-slate-600 uppercase mb-0.5">Jóváhagyta</label>
-                <input type="text" id="approvedBy" class="bubble-input font-semibold" readonly placeholder="Nincs bejelentkezett felhasználó">
+                <select id="approvedBy" class="bubble-select">
+                    <option value="Gyógyszerész 1">Gyógyszerész 1</option>
+                    <option value="Gyógyszerész 2">Gyógyszerész 2</option>
+                </select>
             </div>
 
             <!-- Mini Előnézet (60×40 mm arányos: 3:2) -->
@@ -249,26 +246,11 @@
         const deptNameSelect = document.getElementById('deptName');
         const bedNumInput = document.getElementById('bedNum');
         const labelDateInput = document.getElementById('labelDate');
-        const approvedByInput = document.getElementById('approvedBy');
+        const approvedBySelect = document.getElementById('approvedBy');
 
         let currentBarcodeID = '';
         let qrPreviewObj = null;
         let qrPrintObj = null;
-
-        // Bejelentkezett felhasználó betöltése a sessionStorage-ból (Supabase munkamenet)
-        function loadLoggedInUser() {
-            try {
-                const savedUser = sessionStorage.getItem('drugassist_user');
-                if (savedUser) {
-                    const currentUser = JSON.parse(savedUser);
-                    if (currentUser && currentUser.full_name) {
-                        approvedByInput.value = currentUser.full_name;
-                    }
-                }
-            } catch (e) {
-                console.error('Hiba a felhasználó beolvasásakor:', e);
-            }
-        }
 
         function toUTF8(str) {
             try {
@@ -338,14 +320,14 @@
             const deptVal = deptNameSelect.value;
             const bedVal = bedNumInput.value.trim();
             const dateVal = labelDateInput.value;
-            const approveVal = approvedByInput.value.trim();
+            const approveVal = approvedBySelect.value;
 
             document.getElementById('prevName').textContent = nameVal || '-';
             document.getElementById('prevTaj').textContent = tajVal || '-';
             document.getElementById('prevDept').textContent = deptVal || '-';
             document.getElementById('prevBed').textContent = bedVal || '-';
             document.getElementById('prevDate').textContent = dateVal || '-';
-            document.getElementById('prevApprove').textContent = 'Jóváhagyta: ' + (approveVal || '-');
+            document.getElementById('prevApprove').textContent = 'Jóváhagyta: ' + approveVal;
 
             document.getElementById('printName').textContent = nameVal;
             document.getElementById('printTaj').textContent = tajVal;
@@ -372,13 +354,12 @@
             window.print();
         }
 
-        [patientNameInput, tajNumInput, deptNameSelect, bedNumInput, labelDateInput].forEach(el => {
+        [patientNameInput, tajNumInput, deptNameSelect, bedNumInput, labelDateInput, approvedBySelect].forEach(el => {
             el.addEventListener('input', updatePreviews);
             el.addEventListener('change', updatePreviews);
         });
 
         window.onload = function() {
-            loadLoggedInUser();
             setTodayDate();
             generateUniqueID();
             updatePreviews();
